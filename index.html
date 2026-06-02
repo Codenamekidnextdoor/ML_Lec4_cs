@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logistic Regression — Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --border: #e0dbd0;
+    --accent: #c0392b;
+    --accent2: #1a5276;
+    --accent3: #1e8449;
+    --accent4: #8e44ad;
+    --muted: #888;
+    --text: #222;
+    --heading: #111;
+    --shadow: rgba(0,0,0,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 1080px;
+    margin: 16px auto;
+    padding: 0 16px 16px;
+  }
+
+  /* HEADER */
+  .cs-header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .cs-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .cs-header h1 span { color: #f0c040; }
+  .cs-header .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+    text-align: right;
+    letter-spacing: 0.5px;
+  }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    padding: 8px;
+    border-radius: 0 0 8px 8px;
+    border-top: none;
+  }
+  .col-wide { grid-column: span 2; }
+  .col-full { grid-column: span 4; }
+
+  /* CARD */
+  .cs-card {
+    background: var(--card);
+    border-radius: 5px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 3px var(--shadow);
+    border-top: 3px solid #ddd;
+  }
+  .cs-card.red    { border-top-color: var(--accent); }
+  .cs-card.blue   { border-top-color: var(--accent2); }
+  .cs-card.green  { border-top-color: var(--accent3); }
+  .cs-card.purple { border-top-color: var(--accent4); }
+  .cs-card.dark   { border-top-color: #333; }
+
+  .cs-card h2 {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cs-card.red h2    { color: var(--accent); }
+  .cs-card.blue h2   { color: var(--accent2); }
+  .cs-card.green h2  { color: var(--accent3); }
+  .cs-card.purple h2 { color: var(--accent4); }
+  .cs-card.dark h2   { color: #333; }
+
+  /* FORMULA */
+  .f {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 3px;
+    padding: 4px 8px;
+    margin: 4px 0;
+    color: #1a1a2e;
+    display: block;
+    line-height: 1.6;
+  }
+  .f .fn { font-size: 9px; color: var(--muted); display: block; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+  th {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    border-bottom: 1px solid #ddd;
+    padding: 3px 5px;
+    text-align: left;
+  }
+  td {
+    padding: 3px 5px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: top;
+    font-size: 10.5px;
+  }
+  tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .tag.r { background: rgba(192,57,43,0.12); color: var(--accent); }
+  .tag.b { background: rgba(26,82,118,0.12); color: var(--accent2); }
+  .tag.g { background: rgba(30,132,73,0.12); color: var(--accent3); }
+
+  /* MINI LIST */
+  ul.cs-list { padding-left: 12px; }
+  ul.cs-list li { margin-bottom: 2px; font-size: 10.5px; }
+  ul.cs-list li strong { font-weight: 600; color: #111; }
+
+  /* MNEMONIC */
+  .mn {
+    background: #fffbea;
+    border: 1px solid #f0d060;
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-size: 10px;
+    margin-top: 5px;
+  }
+  .mn .mn-label {
+    font-weight: 700;
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #b8860b;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ALERT */
+  .alert {
+    background: rgba(192,57,43,0.07);
+    border-left: 2px solid var(--accent);
+    padding: 4px 8px;
+    border-radius: 0 3px 3px 0;
+    margin-top: 5px;
+    font-size: 10px;
+  }
+
+  /* STEP FLOW */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 5px 0;
+  }
+  .flow-step {
+    background: var(--accent2);
+    color: white;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .flow-arrow { color: var(--muted); font-size: 10px; }
+
+  /* SEPARATOR */
+  .sep-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px 0;
+    grid-column: span 4;
+    border-top: 1px dashed var(--border);
+    border-bottom: 1px dashed var(--border);
+    margin: 2px 0;
+    background: var(--bg);
+  }
+
+  @media print {
+    body { background: white; }
+    .page { margin: 0; padding: 0; max-width: 100%; }
+    .cs-header { border-radius: 0; }
+    .grid { gap: 6px; padding: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="cs-header">
+  <div>
+    <h1>Logistic <span>Regression</span> — Complete Cheat Sheet</h1>
+    <div style="font-size:10px; color:rgba(255,255,255,0.5); margin-top:2px">COMS3007A Machine Learning · Lectures 0–7 · Simon Rosen · Wits University</div>
+  </div>
+  <div class="meta">
+    Exam scope: Lects 0–7<br>
+    Lect 8 (RL) excluded<br>
+    Print-friendly ✓
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- ══════════ ROW 1 ══════════ -->
+
+  <!-- SETUP -->
+  <div class="cs-card blue">
+    <h2>📐 Problem Setup</h2>
+    <ul class="cs-list">
+      <li><strong>Data:</strong> x⁽ⁱ⁾ ∈ ℝᵈ, labels y⁽ⁱ⁾ ∈ {0,1}</li>
+      <li><strong>Goal:</strong> learn θ s.t. P(y=1|x) ≈ truth</li>
+      <li>We need output ∈ [0,1] → can't use linear reg</li>
+      <li>P(y=0|x) = 1 − P(y=1|x)</li>
+    </ul>
+    <div class="mn">
+      <span class="mn-label">Why not linear reg?</span>
+      Linear reg → unbounded output. Classification needs probability!
+    </div>
+  </div>
+
+  <!-- GEN vs DISC -->
+  <div class="cs-card green">
+    <h2>⚖️ Generative vs Discriminative</h2>
+    <table>
+      <thead><tr><th></th><th>Generative</th><th>Discriminative</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Models</strong></td><td>P(X,Y)</td><td>P(Y|X)</td></tr>
+        <tr><td><strong>Can gen?</strong></td><td>✓ Yes</td><td>✗ No</td></tr>
+        <tr><td><strong>Example</strong></td><td>Naïve Bayes</td><td>LR, DTree</td></tr>
+        <tr><td><strong>Bayes</strong></td><td>P(y|x)=P(x|y)P(y)</td><td>direct</td></tr>
+      </tbody>
+    </table>
+    <div class="mn">
+      <span class="mn-label">Mnemonic</span>
+      <strong>G</strong>enerates data. <strong>D</strong>raws boundaries.
+    </div>
+  </div>
+
+  <!-- SIGMOID -->
+  <div class="cs-card red col-wide">
+    <h2>📈 The Sigmoid / Logistic Function</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+      <div>
+        <span class="f"><span class="fn">Definition</span>σ(z) = 1 / (1 + e^(-z))</span>
+        <span class="f"><span class="fn">Derivative</span>σ'(z) = σ(z)·(1 − σ(z))</span>
+        <span class="f"><span class="fn">Model</span>h_θ(x) = σ(θᵀφ(x))</span>
+        <span class="f"><span class="fn">Decision boundary</span>θᵀφ(x) = 0  →  σ = 0.5</span>
+      </div>
+      <div>
+        <ul class="cs-list" style="margin-top:4px">
+          <li>σ(0) = 0.5 → <strong>decision boundary</strong></li>
+          <li>z→−∞: σ→0 (class 0)</li>
+          <li>z→+∞: σ→1 (class 1)</li>
+          <li>S-shaped "squashing" function</li>
+          <li>In M dims: boundary is (M−1)-D hyperplane</li>
+        </ul>
+        <div class="mn">
+          <span class="mn-label">Linear reg vs Logistic reg</span>
+          Both use θᵀφ(x), but:<br>
+          LinReg: θᵀφ(x) = <em>the function value</em><br>
+          LogReg: θᵀφ(x) = 0 is <em>the decision boundary</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ROW 2 ══════════ -->
+
+  <!-- COST FUNCTION -->
+  <div class="cs-card red col-wide">
+    <h2>🧮 Cost Function (Cross-Entropy Loss)</h2>
+    <div class="flow">
+      <span class="flow-step">MLE</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Likelihood L(θ)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Log-likelihood ℓ(θ)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Negate → E(θ)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Minimise via GD</span>
+    </div>
+    <span class="f"><span class="fn">Compact Bernoulli (clever trick!)</span>P(y|x;θ) = h_θ(x)^y · (1 − h_θ(x))^(1−y)</span>
+    <span class="f"><span class="fn">Likelihood (m data points, i.i.d.)</span>L(θ) = ∏ᵢ h_θ(xⁱ)^yⁱ · (1−h_θ(xⁱ))^(1−yⁱ)</span>
+    <span class="f"><span class="fn">Log-likelihood (use natural log)</span>ℓ(θ) = Σᵢ [ yⁱ·log(h_θ(xⁱ)) + (1−yⁱ)·log(1−h_θ(xⁱ)) ]</span>
+    <span class="f"><span class="fn">Cost E(θ) = −ℓ(θ)  [minimise this]</span>E(θ) = −Σᵢ [ yⁱ·log(hθ(xⁱ)) + (1−yⁱ)·log(1−h_θ(xⁱ)) ]</span>
+    <div class="alert">⚠ No closed form! Sigmoid makes cost non-quadratic → must use iterative optimisation (GD)</div>
+  </div>
+
+  <!-- REGULARISATION -->
+  <div class="cs-card purple">
+    <h2>⚖️ Regularisation (L2)</h2>
+    <span class="f"><span class="fn">Regularised cost (λ = strength)</span>E(θ) = −ℓ(θ) + λ·Σⱼ₌₁ᵈ θⱼ²</span>
+    <ul class="cs-list">
+      <li>Penalises large weights</li>
+      <li>Larger λ → flatter sigmoid → less overconfident</li>
+      <li><strong>θ₀ (bias) is NEVER regularised!</strong></li>
+      <li>Controls model complexity</li>
+    </ul>
+    <div class="alert">Large weights → steep sigmoid → overconfidence. Regularise to prevent this!</div>
+  </div>
+
+  <!-- GRADIENT DESCENT -->
+  <div class="cs-card blue">
+    <h2>⛰️ Gradient Descent</h2>
+    <span class="f"><span class="fn">Basic update (j=0)</span>θ₀ ← θ₀ − α·(h_θ(xⁱ) − y⁽ⁱ⁾)</span>
+    <span class="f"><span class="fn">Update (j≥1, no reg)</span>θⱼ ← θⱼ − α·(h_θ(xⁱ) − y⁽ⁱ⁾)·xⱼⁱ</span>
+    <span class="f"><span class="fn">Update (j≥1, with L2 reg)</span>θⱼ ← θⱼ − α·[(h_θ(xⁱ) − yⁱ)·xⱼⁱ + λ·θⱼ]</span>
+    <ul class="cs-list" style="margin-top:4px">
+      <li><strong>Simultaneous</strong> update — all θ at once!</li>
+      <li>α too small → slow. α too large → diverge</li>
+    </ul>
+  </div>
+
+  <!-- ══════════ ROW 3 ══════════ -->
+
+  <!-- PERCEPTRON -->
+  <div class="cs-card dark">
+    <h2>⚡ The Perceptron</h2>
+    <span class="f"><span class="fn">Step function activation</span>g(z) = 1 if z≥0, else 0</span>
+    <span class="f"><span class="fn">Learning rule</span>θⱼ ← θⱼ + α·(y⁽ⁱ⁾ − h_θ(x⁽ⁱ⁾))·xⱼ⁽ⁱ⁾</span>
+    <ul class="cs-list">
+      <li>McCulloch & Pitts 1943; Rosenblatt hardware 1957</li>
+      <li>Output: exactly {0,1}, not probability</li>
+      <li><strong>XOR problem</strong>: cannot solve (Minsky & Papert 1969)</li>
+      <li>Limitation: only linearly separable data</li>
+      <li>Fix: stacking → neural networks!</li>
+    </ul>
+    <div class="mn">
+      <span class="mn-label">Key difference from LR</span>
+      Uses g(z) step function, not σ(z). Update rule uses + not −.
+    </div>
+  </div>
+
+  <!-- BASIS FUNCTIONS -->
+  <div class="cs-card green">
+    <h2>🔄 Basis Functions</h2>
+    <span class="f"><span class="fn">Polynomial (2D input)</span>φ(x) = [1, x₁, x₂, x₁x₂, x₁², x₂², ...]</span>
+    <span class="f"><span class="fn">Gaussian (RBF)</span>φⱼ(x) = exp(−‖x − μⱼ‖² / 2s²)</span>
+    <ul class="cs-list">
+      <li>Still linear in φ-space, non-linear in x-space</li>
+      <li>Boundary: θᵀφ(x)=0 → complex curve in x</li>
+      <li>Polynomial → flexible, overfitting risk</li>
+      <li>RBF (Gaussian) → local, smooth</li>
+    </ul>
+    <div class="mn">
+      <span class="mn-label">Key insight</span>
+      Hand-crafted basis functions → NNs learn them automatically!
+    </div>
+  </div>
+
+  <!-- MULTICLASS -->
+  <div class="cs-card red">
+    <h2>🎨 Multiclass Classification</h2>
+    <span class="f"><span class="fn">Softmax (C classes)</span>P(y=cₖ|x;θ) = exp(θₖᵀx) / Σⱼ exp(θⱼᵀx)</span>
+    <ul class="cs-list">
+      <li>One θₖ vector per class k</li>
+      <li>0 ≤ P(cₖ) ≤ 1 and Σₖ P(cₖ) = 1</li>
+      <li>Sigmoid = softmax with C=2</li>
+      <li>One-vs-rest: train C binary classifiers</li>
+      <li>Predict: argmax_k P(y=cₖ|x)</li>
+    </ul>
+    <div class="mn">
+      <span class="mn-label">One-vs-rest</span>
+      C classifiers: each "class k vs everyone else". Pick highest probability.
+    </div>
+  </div>
+
+  <!-- ALPHA EFFECTS -->
+  <div class="cs-card purple">
+    <h2>🎛️ Learning Rate α Effects</h2>
+    <table>
+      <thead><tr><th>α too small</th><th>α too large</th></tr></thead>
+      <tbody>
+        <tr><td>✓ Converges safely</td><td>✗ May diverge</td></tr>
+        <tr><td>✗ Very slow</td><td>✗ Overshoots</td></tr>
+        <tr><td>Loss ↓ slowly</td><td>Loss may ↑ !</td></tr>
+      </tbody>
+    </table>
+    <div class="mn">
+      <span class="mn-label">Typical values</span>
+      α ∈ {0.001, 0.01, 0.1} — try several!
+    </div>
+  </div>
+
+  <!-- SEPARATOR -->
+  <div class="sep-label">🧠 Memory Aids · Mnemonics · Common Exam Mistakes</div>
+
+  <!-- MNEMONICS -->
+  <div class="cs-card blue col-wide">
+    <h2>🧠 Mnemonics & Memory Shortcuts</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+      <div>
+        <div class="mn">
+          <span class="mn-label">SLADS — Steps in Logistic Regression</span>
+          <strong>S</strong>igmoid squashes → <strong>L</strong>ikelihood maximised →
+          <strong>A</strong>dd regularisation → <strong>D</strong>escent (gradient) →
+          <strong>S</strong>oftmax for multiclass
+        </div>
+        <div class="mn" style="margin-top:5px">
+          <span class="mn-label">Gen vs Disc</span>
+          <strong>G</strong>en = <strong>G</strong>enerates / knows P(x)<br>
+          <strong>D</strong>isc = <strong>D</strong>raws only the boundary
+        </div>
+        <div class="mn" style="margin-top:5px">
+          <span class="mn-label">Perceptron vs Logistic</span>
+          Same linear input θᵀφ(x), same update form<br>
+          Different activation: step vs sigmoid
+        </div>
+      </div>
+      <div>
+        <div class="mn">
+          <span class="mn-label">MLE to Cost — 4 Steps</span>
+          1. Write P(y|x;θ) as compact Bernoulli<br>
+          2. Product → Likelihood L(θ)<br>
+          3. Log → sum → ℓ(θ)<br>
+          4. Negate → E(θ) = cost to minimise
+        </div>
+        <div class="mn" style="margin-top:5px">
+          <span class="mn-label">σ(z) key values</span>
+          σ(0)=0.5, σ(1)≈0.73, σ(2)≈0.88, σ(−1)≈0.27<br>
+          σ'(z) max at z=0 → σ'(0) = 0.25
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMON MISTAKES -->
+  <div class="cs-card red">
+    <h2>⚠️ Common Exam Mistakes</h2>
+    <ul class="cs-list">
+      <li><span class="tag r">WRONG</span> Regularising θ₀ (bias)</li>
+      <li><span class="tag r">WRONG</span> Sequential (not simultaneous) θ updates</li>
+      <li><span class="tag r">WRONG</span> Saying logistic reg has closed-form solution</li>
+      <li><span class="tag r">WRONG</span> Perceptron outputs probabilities</li>
+      <li><span class="tag g">RIGHT</span> θ₀ updated WITHOUT regularisation penalty</li>
+      <li><span class="tag g">RIGHT</span> Update all θ simultaneously in GD</li>
+      <li><span class="tag g">RIGHT</span> Softmax outputs always sum to 1</li>
+      <li><span class="tag g">RIGHT</span> Linear boundary in φ-space → curved in x-space</li>
+    </ul>
+  </div>
+
+  <!-- NUMERICAL WORKED EX -->
+  <div class="cs-card green col-wide">
+    <h2>🔢 Numerical Template (Practice This!)</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+      <div>
+        <span class="f"><span class="fn">Given: θ=(0, 1, -1), x=(1, 2, -1), y=1, α=0.1</span>Step 1: z = θᵀx = 0·1 + 1·2 + (−1)·(−1) = 3
+Step 2: h = σ(3) = 1/(1+e⁻³) ≈ 0.9526
+Step 3: error = h − y = 0.9526 − 1 = −0.0474
+Step 4: θ₁ ← 1 − 0.1·(−0.0474)·2 = 1.00948
+Step 5: θ₂ ← −1 − 0.1·(−0.0474)·(−1) = −1.00474</span>
+      </div>
+      <div>
+        <span class="f"><span class="fn">Cross-entropy loss for one point</span>If h=0.9, y=1: loss = −log(0.9) ≈ 0.105
+If h=0.1, y=1: loss = −log(0.1) ≈ 2.303  ← big!
+If h=0.9, y=0: loss = −log(0.1) ≈ 2.303  ← big!
+If h=0.5, y=1: loss = −log(0.5) ≈ 0.693</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /grid -->
+
+</div><!-- /page -->
+</body>
+</html>
